@@ -24,6 +24,11 @@ export type MembershipListParams = {
   limit?: number;
   status?: string;
   memberId?: number;
+  memberName?: string;
+  startDate?: string;
+  endDate?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
 };
 
 export type CreateMembershipRequest = {
