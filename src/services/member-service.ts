@@ -5,7 +5,8 @@ import {
   Member, 
   MemberListParams,
   CreateMemberRequest,
-  UpdateMemberRequest 
+  UpdateMemberRequest,
+  MemberStats
 } from '@/types';
 
 export const memberService = {
@@ -22,8 +23,45 @@ export const memberService = {
     };
   },
 
+  // Fetch all members across all pages
+  getAllMembers: async (params?: MemberListParams): Promise<PaginatedResponse<Member>> => {
+    // First, get the first page to know total pages
+    const firstPage = await api.get<ApiResponse<{ items: Member[]; totalItems: number; totalPages: number; page: number; limit: number }>>('/members', { params: { ...params, page: 1 } });
+
+    const totalPages = firstPage.data.data.totalPages;
+    const allItems = [...firstPage.data.data.items];
+
+    // Fetch remaining pages in parallel
+    if (totalPages > 1) {
+      const promises = [];
+      for (let page = 2; page <= totalPages; page++) {
+        promises.push(api.get<ApiResponse<{ items: Member[]; totalItems: number; totalPages: number; page: number; limit: number }>>('/members', { params: { ...params, page } }));
+      }
+
+      const responses = await Promise.all(promises);
+      responses.forEach(response => {
+        allItems.push(...response.data.data.items);
+      });
+    }
+
+    return {
+      data: allItems,
+      pagination: {
+        page: 1,
+        limit: allItems.length,
+        total: firstPage.data.data.totalItems,
+        total_pages: 1
+      }
+    };
+  },
+
   getMemberById: async (id: number): Promise<Member> => {
     const { data } = await api.get<ApiResponse<Member>>(`/members/${id}`);
+    return data.data;
+  },
+
+  getMemberStats: async (id: number): Promise<MemberStats> => {
+    const { data } = await api.get<ApiResponse<MemberStats>>(`/members/${id}/stats`);
     return data.data;
   },
 

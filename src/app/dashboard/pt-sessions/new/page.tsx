@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -24,6 +24,7 @@ import {
   RadioGroup,
   RadioGroupItem,
 } from '@/components/ui';
+import { SearchableSelect } from '@/components/ui/searchable-select';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/components/ui/use-toast';
@@ -52,13 +53,13 @@ export default function NewPTSessionPage() {
   const [error, setError] = useState<string | null>(null);
 
   const { data: membersData } = useQuery({
-    queryKey: ['members', { status: 'active', limit: 500 }],
-    queryFn: () => memberService.getMembers({ status: 'active', limit: 500 }),
+    queryKey: ['members', 'all', { status: 'active' }],
+    queryFn: () => memberService.getAllMembers({ status: 'active' }),
   });
 
   const { data: trainersData } = useQuery({
-    queryKey: ['trainers', 'active'],
-    queryFn: () => trainerService.getActiveTrainers(),
+    queryKey: ['trainers', 'all', 'active'],
+    queryFn: () => trainerService.getAllTrainers({ status: 'active' }),
   });
 
   const {
@@ -127,7 +128,7 @@ export default function NewPTSessionPage() {
   }, [selectedMember, selectedTrainer, setValue, resetField]);
 
   const createMutation = useMutation({
-    mutationFn: (newPTSession: PTSessionFormData) => api.post('/api/pt-sessions', newPTSession),
+    mutationFn: (newPTSession: PTSessionFormData) => api.post('/pt-sessions', newPTSession),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['pt-sessions'] });
       toast({
@@ -154,6 +155,22 @@ export default function NewPTSessionPage() {
 
   const members = membersData?.data || [];
   const trainers = trainersData?.data || [];
+
+  // Convert members to SearchableSelect options
+  const memberOptions = useMemo(() => {
+    return members.map((member) => ({
+      value: member.id.toString(),
+      label: member.name,
+    }));
+  }, [members]);
+
+  // Convert trainers to SearchableSelect options
+  const trainerOptions = useMemo(() => {
+    return trainers.map((trainer) => ({
+      value: trainer.id.toString(),
+      label: trainer.name,
+    }));
+  }, [trainers]);
 
   return (
     <div className="space-y-6">
@@ -184,41 +201,27 @@ export default function NewPTSessionPage() {
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-2">
                 <Label required>Member</Label>
-                <Select
+                <SearchableSelect
+                  options={memberOptions}
                   value={selectedMemberId?.toString() || ''}
-                  onValueChange={(value) => setValue('memberId', Number(value))}
-                >
-                  <SelectTrigger className={errors.memberId ? 'border-destructive' : ''}>
-                    <SelectValue placeholder="Select member" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {members.map((member) => (
-                      <SelectItem key={member.id} value={member.id.toString()}>
-                        {member.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  onChange={(value) => setValue('memberId', Number(value))}
+                  placeholder="Select member"
+                  searchPlaceholder="Search members..."
+                  error={!!errors.memberId}
+                />
                 {errors.memberId && <p className="text-sm text-destructive">{errors.memberId.message}</p>}
               </div>
 
               <div className="space-y-2">
                 <Label required>Trainer</Label>
-                <Select
+                <SearchableSelect
+                  options={trainerOptions}
                   value={selectedTrainerId?.toString() || ''}
-                  onValueChange={(value) => setValue('trainerId', Number(value))}
-                >
-                  <SelectTrigger className={errors.trainerId ? 'border-destructive' : ''}>
-                    <SelectValue placeholder="Select trainer" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {trainers.map((trainer) => (
-                      <SelectItem key={trainer.id} value={trainer.id.toString()}>
-                        {trainer.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  onChange={(value) => setValue('trainerId', Number(value))}
+                  placeholder="Select trainer"
+                  searchPlaceholder="Search trainers..."
+                  error={!!errors.trainerId}
+                />
                 {errors.trainerId && <p className="text-sm text-destructive">{errors.trainerId.message}</p>}
               </div>
 
@@ -317,6 +320,16 @@ export default function NewPTSessionPage() {
                   <Label htmlFor="transfer">Transfer</Label>
                 </div>
               </RadioGroup>
+              {selectedMember?.currentMembership && selectedMember.currentMembership.remainingPtSessions > 0 && (
+                <p className="text-sm text-green-600 font-medium">
+                  Available PT Quota: {selectedMember.currentMembership.remainingPtSessions} sessions
+                </p>
+              )}
+              {selectedMember?.currentMembership && selectedMember.currentMembership.remainingPtSessions <= 0 && (
+                <p className="text-sm text-amber-600 font-medium">
+                  No PT quota available. Member needs to purchase a PT package.
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">

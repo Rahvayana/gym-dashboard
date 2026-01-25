@@ -41,7 +41,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui';
-import { Plus, ChevronLeft, ChevronRight, X, CalendarIcon, CheckCircle, XCircle, AlertCircle, Dumbbell, Search, Timer } from 'lucide-react';
+import { Plus, ChevronLeft, ChevronRight, X, CalendarIcon, CheckCircle, XCircle, AlertCircle, Dumbbell, Search, Timer, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { formatDate } from '@/utils/format';
 import { format } from 'date-fns';
 import { cn } from '@/utils/helpers';
@@ -63,6 +63,8 @@ export default function PTSessionsPage() {
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
   const [endDate, setEndDate] = useState<Date | undefined>(undefined);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [sortBy, setSortBy] = useState<string>('session_date');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   
   // Action Dialog States
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null);
@@ -77,7 +79,7 @@ export default function PTSessionsPage() {
   const limit = 10;
 
   const { data, isLoading } = useQuery({
-    queryKey: ['pt-sessions', { page, limit, status, memberName, trainerName, startDate, endDate }],
+    queryKey: ['pt-sessions', { page, limit, status, memberName, trainerName, startDate, endDate, sortBy, sortOrder }],
     queryFn: () =>
       ptSessionService.getPTSessions({
         page,
@@ -87,6 +89,8 @@ export default function PTSessionsPage() {
         trainerName: trainerName || undefined,
         startDate: startDate ? format(startDate, 'yyyy-MM-dd') : undefined,
         endDate: endDate ? format(endDate, 'yyyy-MM-dd') : undefined,
+        sortBy,
+        sortOrder,
       }),
   });
 
@@ -137,6 +141,23 @@ export default function PTSessionsPage() {
     setStartDate(undefined);
     setEndDate(undefined);
     setPage(1);
+  };
+
+  const handleHeaderClick = (column: string) => {
+    if (sortBy === column) {
+      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortBy(column);
+      setSortOrder('asc');
+    }
+    setPage(1);
+  };
+
+  const getSortIcon = (column: string) => {
+    if (sortBy !== column) {
+      return <ArrowUpDown className="h-4 w-4 opacity-30" />;
+    }
+    return sortOrder === 'asc' ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />;
   };
 
   const handleAction = (id: number, type: 'complete' | 'cancel' | 'no_show') => {
@@ -235,7 +256,6 @@ export default function PTSessionsPage() {
                     <SelectItem value="all">{t('view_all')}</SelectItem>
                     <SelectItem value="scheduled">{t('scheduled')}</SelectItem>
                     <SelectItem value="completed">{t('completed')}</SelectItem>
-                    <SelectItem value="cancelled">{t('cancelled')}</SelectItem>
                     <SelectItem value="no_show">{t('no_show')}</SelectItem>
                   </SelectContent>
                 </Select>
@@ -321,12 +341,32 @@ export default function PTSessionsPage() {
                 <Table>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
-                      <TableHead className="font-semibold">{t('members')}</TableHead>
-                      <TableHead className="font-semibold">{t('trainers')}</TableHead>
-                      <TableHead className="font-semibold">{t('session_date')}</TableHead>
-                      <TableHead className="font-semibold">{t('time')}</TableHead>
-                      <TableHead className="font-semibold">{t('duration')}</TableHead>
-                      <TableHead className="font-semibold">{t('status')}</TableHead>
+                      <TableHead className="font-semibold cursor-pointer hover:text-primary transition-colors" onClick={() => handleHeaderClick('member_name')}>
+                        <div className="flex items-center gap-1">
+                          {t('members')}
+                          {getSortIcon('member_name')}
+                        </div>
+                      </TableHead>
+                      <TableHead className="font-semibold cursor-pointer hover:text-primary transition-colors" onClick={() => handleHeaderClick('trainer_name')}>
+                        <div className="flex items-center gap-1">
+                          {t('trainers')}
+                          {getSortIcon('trainer_name')}
+                        </div>
+                      </TableHead>
+                      <TableHead className="text-center font-semibold cursor-pointer hover:text-primary transition-colors" onClick={() => handleHeaderClick('session_date')}>
+                        <div className="flex items-center justify-center gap-1">
+                          {t('session_date')}
+                          {getSortIcon('session_date')}
+                        </div>
+                      </TableHead>
+                      <TableHead className="text-center font-semibold">{t('time')}</TableHead>
+                      <TableHead className="text-center font-semibold">{t('duration')}</TableHead>
+                      <TableHead className="text-center font-semibold cursor-pointer hover:text-primary transition-colors" onClick={() => handleHeaderClick('status')}>
+                        <div className="flex items-center justify-center gap-1">
+                          {t('status')}
+                          {getSortIcon('status')}
+                        </div>
+                      </TableHead>
                       <TableHead className="text-right font-semibold">{t('actions')}</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -346,13 +386,15 @@ export default function PTSessionsPage() {
                             <span className="text-sm">{session.trainer?.name || '-'}</span>
                           </div>
                         </TableCell>
-                        <TableCell className="text-muted-foreground text-sm">{formatDate(session.sessionDate)}</TableCell>
-                        <TableCell className="text-sm font-mono">{session.sessionTime}</TableCell>
-                        <TableCell className="text-sm">{session.durationMinutes} {t('minutes')}</TableCell>
+                        <TableCell className="text-center text-muted-foreground text-sm">{formatDate(session.sessionDate)}</TableCell>
+                        <TableCell className="text-center text-sm font-mono">{session.sessionTime}</TableCell>
+                        <TableCell className="text-center text-sm">{session.durationMinutes} {t('minutes')}</TableCell>
                         <TableCell>
-                          <Badge variant={getStatusColor(session.sessionStatus)} className="capitalize px-3 rounded-full">
-                            {t(session.sessionStatus as any)}
-                          </Badge>
+                          <div className="flex justify-center">
+                            <Badge variant={getStatusColor(session.sessionStatus)} className="capitalize px-3 rounded-full">
+                              {t(session.sessionStatus as any)}
+                            </Badge>
+                          </div>
                         </TableCell>
                         <TableCell className="text-right">
                           {session.sessionStatus === 'scheduled' && (
