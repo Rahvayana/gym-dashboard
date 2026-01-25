@@ -18,6 +18,8 @@ export type PackageListParams = {
   limit?: number;
   search?: string;
   isActive?: boolean;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
 };
 
 export type CreatePackageRequest = {

@@ -119,7 +119,7 @@ export default function PackageFormDialog({ open, onClose, package_ }: PackageFo
 
   return (
     <Dialog open={open} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{isEditing ? 'Edit Package' : 'Create Package'}</DialogTitle>
         </DialogHeader>
