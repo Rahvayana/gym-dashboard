@@ -1,0 +1,12 @@
+version: '3.8'
+services:
+  gym-dashboard:
+    build: .
+    ports:
+      - "3002:3000"
+    restart: unless-stopped
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
