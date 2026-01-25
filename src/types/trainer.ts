@@ -25,6 +25,8 @@ export type TrainerListParams = {
   phone?: string;
   specialization?: string;
   status?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
 };
 
 export type CreateTrainerRequest = {
