@@ -22,13 +22,15 @@ import {
 } from '@/components/ui';
 import { Column } from '@/components/ui/server-data-table';
 import { Trainer } from '@/types';
-import { Plus, Eye, Edit, X, UserCog, Search } from 'lucide-react';
+import { Plus, Eye, Edit, X, UserCog, Search, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { formatCurrency } from '@/utils/format';
 
 export default function TrainersPage() {
   const { t } = useLanguage();
   const [page, setPage] = useState(1);
   const limit = 10;
+  const [sortBy, setSortBy] = useState<string>('createdAt');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -45,14 +47,16 @@ export default function TrainersPage() {
   }, [debouncedName, debouncedEmail, debouncedPhone, debouncedSpecialization]);
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ['trainers', { page, limit, name: debouncedName, email: debouncedEmail, phone: debouncedPhone, specialization: debouncedSpecialization }],
-    queryFn: () => trainerService.getTrainers({ 
-      page, 
-      limit, 
+    queryKey: ['trainers', { page, limit, name: debouncedName, email: debouncedEmail, phone: debouncedPhone, specialization: debouncedSpecialization, sortBy, sortOrder }],
+    queryFn: () => trainerService.getTrainers({
+      page,
+      limit,
       name: debouncedName || undefined,
       email: debouncedEmail || undefined,
       phone: debouncedPhone || undefined,
       specialization: debouncedSpecialization || undefined,
+      sortBy,
+      sortOrder,
     }),
   });
 
@@ -64,6 +68,23 @@ export default function TrainersPage() {
     setPage(1);
   };
 
+  const handleSortChange = (column: string) => {
+    if (sortBy === column) {
+      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortBy(column);
+      setSortOrder('asc');
+    }
+    setPage(1);
+  };
+
+  const getSortIcon = (column: string) => {
+    if (sortBy !== column) {
+      return <ArrowUpDown className="h-4 w-4 opacity-30" />;
+    }
+    return sortOrder === 'asc' ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />;
+  };
+
   const trainers = data?.data || [];
   const pagination = data?.pagination;
 
@@ -71,6 +92,7 @@ export default function TrainersPage() {
     {
       header: t('name'),
       accessorKey: 'name',
+      sortable: true,
       cell: (trainer) => (
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold">
@@ -83,6 +105,7 @@ export default function TrainersPage() {
     {
       header: t('specialization'),
       accessorKey: 'specialization',
+      sortable: true,
       cell: (trainer) => (
         typeof trainer.specialization === 'object' && trainer.specialization?.Valid
           ? trainer.specialization.String
@@ -92,6 +115,8 @@ export default function TrainersPage() {
     {
       header: t('rate_per_session'),
       accessorKey: 'hourlyRate',
+      sortable: true,
+      className: 'text-right',
       cell: (trainer) => {
         const rate = typeof trainer.hourlyRate === 'object' && trainer.hourlyRate?.Valid
           ? trainer.hourlyRate.Float64
@@ -102,15 +127,20 @@ export default function TrainersPage() {
     {
       header: t('email'),
       accessorKey: 'email',
+      sortable: true,
       cell: (item) => <span className="text-sm">{item.email || '-'}</span>,
     },
     {
       header: t('status'),
       accessorKey: 'isActive',
+      sortable: true,
+      className: 'text-center',
       cell: (trainer) => (
-        <Badge variant={trainer.isActive ? 'success' : 'secondary'} className="rounded-full px-3">
-          {trainer.isActive ? t('active') : t('inactive')}
-        </Badge>
+        <div className="flex justify-center">
+          <Badge variant={trainer.isActive ? 'success' : 'secondary'} className="rounded-full px-3">
+            {trainer.isActive ? t('active') : t('inactive')}
+          </Badge>
+        </div>
       ),
     },
     {
@@ -227,6 +257,9 @@ export default function TrainersPage() {
               total={pagination?.total || 0}
               onPageChange={setPage}
               isLoading={isLoading || isFetching}
+              sortBy={sortBy}
+              sortOrder={sortOrder}
+              onSortChange={handleSortChange}
             />
           </div>
         </CardContent>
