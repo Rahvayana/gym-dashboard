@@ -303,7 +303,7 @@ export default function NewMemberPage() {
                 <Label htmlFor="notes" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('additional_notes')}</Label>
                 <Input
                   id="notes"
-                  placeholder={t('notes_placeholder')}
+                  placeholder={t('health_notes_placeholder')}
                   {...register('notes')}
                   className="bg-muted/50 border-0 focus-visible:ring-1"
                 />

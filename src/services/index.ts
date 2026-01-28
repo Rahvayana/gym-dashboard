@@ -6,4 +6,8 @@ export { ptSessionService } from './pt-session-service';
 export { trainerService } from './trainer-service';
 export { statsService } from './stats-service';
 export { attendanceService } from './attendance-service';
+export { reportService } from './report-service';
+export { settingsService } from './settings-service';
+export { userService } from './user-service';
+export { menuService } from './menu-service';
 export { default as api } from './api';

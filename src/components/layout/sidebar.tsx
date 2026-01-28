@@ -7,19 +7,20 @@ import { cn } from "@/utils/helpers"
 import { useAuth, useLanguage } from "@/contexts"
 import { Button } from "@/components/ui/button"
 import { ModeToggle } from "@/components/layout/mode-toggle"
-import { 
-  LayoutDashboard, 
-  Users, 
-  CreditCard, 
-  Dumbbell, 
-  UserCog, 
-  Package, 
+import { UserSettingsPopover } from "@/components/layout/user-settings-popover"
+import {
+  LayoutDashboard,
+  Users,
+  CreditCard,
+  Dumbbell,
+  UserCog,
+  Package,
   Menu,
   ChevronLeft,
-  LogOut,
   Settings,
   BarChart3,
-  DollarSign
+  DollarSign,
+  Shield
 } from "lucide-react"
 
 interface SidebarProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -29,7 +30,7 @@ interface SidebarProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function Sidebar({ className, isCollapsed, setIsCollapsed }: SidebarProps) {
   const pathname = usePathname()
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
   const { t } = useLanguage()
   const [isMobileOpen, setIsMobileOpen] = React.useState(false)
 
@@ -51,7 +52,7 @@ export function Sidebar({ className, isCollapsed, setIsCollapsed }: SidebarProps
     },
     {
       label: t('payments'),
-      icon: DollarSign, // Need to import DollarSign
+      icon: DollarSign,
       href: "/dashboard/payments",
     },
     {
@@ -79,17 +80,18 @@ export function Sidebar({ className, isCollapsed, setIsCollapsed }: SidebarProps
       icon: Settings,
       href: "/dashboard/settings",
     },
+    {
+      label: t('user_management') || 'User Management',
+      icon: Shield,
+      href: "/dashboard/users",
+    },
   ]
 
   const toggleCollapse = () => {
     setIsCollapsed(!isCollapsed)
   }
 
-  const handleLogout = async () => {
-    await logout()
-  }
-
-  const userInitials = user?.name 
+  const userInitials = user?.name
     ? user.name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() 
     : 'U'
 
@@ -180,46 +182,23 @@ export function Sidebar({ className, isCollapsed, setIsCollapsed }: SidebarProps
           {/* Footer / User Profile & Toggles */}
           <div className="p-4 bg-slate-950/40 border-t border-slate-800">
             <div className={cn("flex items-center justify-between gap-3", isCollapsed ? "flex-col" : "")}>
-              <div className={cn("flex items-center gap-3 overflow-hidden", isCollapsed ? "justify-center" : "")}>
-                <div className="h-9 w-9 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-primary text-sm font-bold shrink-0">
-                  {userInitials}
-                </div>
-                {!isCollapsed && (
+              {!isCollapsed && (
+                <div className="flex items-center gap-3 overflow-hidden">
+                  <div className="h-9 w-9 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-primary text-sm font-bold shrink-0">
+                    {userInitials}
+                  </div>
                   <div className="flex flex-col min-w-0">
                     <span className="text-sm font-semibold text-white truncate">{user?.name || 'Admin'}</span>
                     <span className="text-[10px] text-slate-500 truncate uppercase tracking-wider font-bold">{user?.role || 'Administrator'}</span>
                   </div>
-                )}
-              </div>
-              
+                </div>
+              )}
+
               <div className={cn("flex items-center gap-1.5", isCollapsed ? "flex-col mt-2" : "")}>
+                <UserSettingsPopover />
                 <ModeToggle />
-                {!isCollapsed && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={handleLogout}
-                    className="h-9 w-9 text-slate-400 hover:text-destructive hover:bg-destructive/10 transition-colors"
-                    title={t('logout')}
-                  >
-                    <LogOut className="h-[1.1rem] w-[1.1rem]" />
-                    <span className="sr-only">{t('logout')}</span>
-                  </Button>
-                )}
               </div>
             </div>
-            
-            {isCollapsed && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={handleLogout}
-                className="w-full h-10 mt-2 text-slate-500 hover:text-destructive hover:bg-destructive/10 transition-colors"
-                title={t('logout')}
-              >
-                <LogOut className="h-4 w-4" />
-              </Button>
-            )}
           </div>
         </div>
       </div>

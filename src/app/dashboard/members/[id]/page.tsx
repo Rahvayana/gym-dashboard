@@ -42,6 +42,9 @@ import {
 import { formatDate, formatCurrency } from '@/utils/format';
 import { getMembershipStatusColor, cn } from '@/utils/helpers';
 import { useState } from 'react';
+import { InvoiceModal } from '@/components/invoice';
+import { InvoiceData } from '@/types';
+import { createMembershipInvoice } from '@/utils/invoice';
 
 export default function MemberDetailPage() {
   const { t } = useLanguage();
@@ -50,6 +53,8 @@ export default function MemberDetailPage() {
   const queryClient = useQueryClient();
   const memberId = Number(params.id);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
+  const [invoiceData, setInvoiceData] = useState<InvoiceData | null>(null);
 
   const { data: member, isLoading } = useQuery({
     queryKey: ['member', memberId],
@@ -78,6 +83,22 @@ export default function MemberDetailPage() {
       router.push('/dashboard/members');
     },
   });
+
+  const handlePrintInvoice = async () => {
+    if (!activeMembership) {
+      alert(t('no_active_membership') || 'No active membership found');
+      return;
+    }
+
+    try {
+      const invoice = await createMembershipInvoice(activeMembership, activeMembership.package!);
+      setInvoiceData(invoice);
+      setInvoiceModalOpen(true);
+    } catch (error) {
+      console.error('Error generating invoice:', error);
+      alert(t('invoice_generation_error') || 'Failed to generate invoice');
+    }
+  };
 
   // Computed Stats
   const activeMembership = memberships?.find(m => m.status === 'active');
@@ -412,7 +433,13 @@ export default function MemberDetailPage() {
                   </div>
                 </Button>
               </Link>
-              <Button variant="outline" className="w-full justify-start h-12 text-left bg-card hover:bg-muted mb-2" size="lg">
+              <Button
+                variant="outline"
+                className="w-full justify-start h-12 text-left bg-card hover:bg-muted mb-2"
+                size="lg"
+                onClick={handlePrintInvoice}
+                disabled={!activeMembership}
+              >
                 <Printer className="h-5 w-5 mr-3 text-primary" />
                 <div className="flex flex-col items-start">
                   <span className="font-semibold text-sm">{t('print_invoice')}</span>
@@ -437,6 +464,13 @@ export default function MemberDetailPage() {
           </Card>
         </div>
       </div>
+
+      {/* Invoice Modal */}
+      <InvoiceModal
+        open={invoiceModalOpen}
+        onOpenChange={setInvoiceModalOpen}
+        invoice={invoiceData}
+      />
     </div>
   );
 }

@@ -64,3 +64,11 @@ export type UpdateMemberRequest = {
   notes?: string;
   photo?: string;
 };
+
+export type MemberStats = {
+  totalVisits: number;
+  totalSpent: number;
+  activeMemberships: number;
+  lastVisitDate?: string;
+  membershipExpiryDate?: string;
+};

@@ -6,3 +6,7 @@ export * from './trainer';
 export * from './api';
 export * from './stats';
 export * from './attendance';
+export * from './report';
+export * from './settings';
+export * from './invoice';
+export * from './user-management';

@@ -1,7 +1,7 @@
 import { Member } from './member';
 import { Membership } from './membership';
 
-export type RevenueTrendItem = {
+export type DashboardRevenueTrendItem = {
   month: string;
   revenue: number;
 };
@@ -18,6 +18,6 @@ export type DashboardStats = {
   monthlyRevenue: number;
   recentMembers: Member[];
   expiringMemberships: Membership[];
-  revenueTrend?: RevenueTrendItem[];
+  revenueTrend?: DashboardRevenueTrendItem[];
   newMembershipsTrend?: NewMembershipsTrendItem[];
 };

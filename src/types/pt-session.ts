@@ -34,6 +34,8 @@ export type PTSessionListParams = {
   startDate?: string;
   endDate?: string;
   date?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
 };
 
 export type CreatePTSessionRequest = {

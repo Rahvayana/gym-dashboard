@@ -25,6 +25,7 @@ export type MembershipListParams = {
   status?: string;
   memberId?: number;
   memberName?: string;
+  packageId?: number;
   startDate?: string;
   endDate?: string;
   sortBy?: string;

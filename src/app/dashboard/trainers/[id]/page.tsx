@@ -95,8 +95,8 @@ export default function TrainerDetailPage() {
   const averageRating =
     sessionsWithRating.length > 0
       ? sessionsWithRating.reduce((acc, s) => {
-          const rating = typeof s.rating === 'object' && s.rating?.Valid ? s.rating.Int64 : s.rating;
-          return acc + (rating || 0);
+          const rating = typeof s.rating === 'object' && s.rating?.Valid ? s.rating.Int64 : (s.rating as number) || 0;
+          return acc + rating;
         }, 0) / sessionsWithRating.length
       : 0;
 
@@ -160,7 +160,11 @@ export default function TrainerDetailPage() {
               {trainer.photoPath ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={typeof trainer.photoPath === 'object' && trainer.photoPath?.Valid ? trainer.photoPath.String : trainer.photoPath}
+                  src={
+                    typeof trainer.photoPath === 'object' && trainer.photoPath?.Valid
+                      ? trainer.photoPath.String
+                      : (trainer.photoPath as string | undefined)
+                  }
                   alt={trainer.name}
                   className="h-full w-full rounded-full object-cover"
                 />

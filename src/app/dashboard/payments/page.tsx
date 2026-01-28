@@ -125,7 +125,6 @@ export default function PaymentsPage() {
     },
     {
       header: t('members'),
-      accessorKey: 'memberName',
       sortable: true,
       cell: (item) => (
         <Link href={`/dashboard/members/${item.memberId}`} className="font-medium hover:underline text-primary">
@@ -135,13 +134,11 @@ export default function PaymentsPage() {
     },
     {
       header: t('membership_type'),
-      accessorKey: 'packageName',
       sortable: true,
       cell: (item) => item.package?.packageName || '-',
     },
     {
       header: t('amount'),
-      accessorKey: 'amount',
       sortable: true,
       className: 'text-right',
       cell: (item) => (

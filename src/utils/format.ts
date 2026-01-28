@@ -1,9 +1,20 @@
 import { format, parseISO, differenceInDays, isAfter, isBefore, addDays } from 'date-fns';
+import { id as idLocale } from 'date-fns/locale';
+import { enUS as enLocale } from 'date-fns/locale';
 
 export function formatDate(date: string | Date): string {
   if (!date) return '-';
   const d = typeof date === 'string' ? parseISO(date) : date;
   return format(d, 'dd-MM-yyyy');
+}
+
+export function formatChartDate(date: string | Date, language: 'en' | 'id' = 'en'): string {
+  if (!date) return '-';
+  const d = typeof date === 'string' ? parseISO(date) : date;
+  const locale = language === 'id' ? idLocale : enLocale;
+
+  // Format: "DD MMM" for English, "DD MMM" for Indonesian (e.g., "25 Jan" or "25 Jan")
+  return format(d, 'd MMM', { locale });
 }
 
 export function formatDateTime(date: string | Date): string {
